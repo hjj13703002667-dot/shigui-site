@@ -18,6 +18,7 @@ if(stage){
   const dots=[...document.querySelectorAll('[data-game-select]')];
   const controls=document.querySelector('.showcase-control');
   const narrow=matchMedia('(max-width:760px)');
+  const canHover=matchMedia('(any-hover:hover) and (any-pointer:fine)');
   let active=0,scrollTimer;
   stage.classList.add('enhanced');controls.hidden=false;
   const select=(index,scroll=true)=>{
@@ -30,7 +31,12 @@ if(stage){
   };
   dots.forEach(dot=>dot.addEventListener('click',()=>select(Number(dot.dataset.gameSelect))));
   document.querySelectorAll('[data-game-step]').forEach(button=>button.addEventListener('click',()=>select(active+Number(button.dataset.gameStep))));
-  cards.forEach((card,i)=>card.addEventListener('focusin',()=>select(i,false)));
+  cards.forEach((card,i)=>{
+    card.addEventListener('pointerenter',event=>{
+      if(event.pointerType==='mouse'&&canHover.matches&&!narrow.matches)select(i,false);
+    });
+    card.addEventListener('focusin',()=>select(i,false));
+  });
   stage.addEventListener('scroll',()=>{
     clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{
       if(!narrow.matches)return;
